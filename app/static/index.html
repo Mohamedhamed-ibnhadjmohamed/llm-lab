@@ -395,26 +395,6 @@
     gap: 6px;
     padding: 4px 0;
   }
-  .sources {
-    width: 100%;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    align-items: center;
-    margin-top: 2px;
-  }
-  .sources-label { font-weight: 600; color: #52657d; margin-right: 2px; }
-  .sources span {
-    display: inline-block;
-    padding: 4px 10px;
-    background: #f4f7fb;
-    border: 1px solid #dde6f1;
-    border-radius: 999px;
-    cursor: help;
-    color: #556a82;
-    transition: background 0.15s;
-  }
-  .sources span:hover { background: #eef3f9; }
 
   /* Composer */
   .composer {
@@ -676,8 +656,6 @@ form.addEventListener('submit', async (e) => {
       try { const d = (await r.json()).detail; detail = typeof d === 'string' ? d : ''; } catch {}
       throw new Error(r.status === 401 ? "code d'accès invalide" : (detail || 'erreur ' + r.status));
     }
-    let sources = [];
-    try { sources = JSON.parse(r.headers.get('x-sources') || '[]'); } catch {}
     const lecteur = r.body.getReader(), decodeur = new TextDecoder();
     for (;;) {
       const { done, value } = await lecteur.read();
@@ -695,22 +673,6 @@ form.addEventListener('submit', async (e) => {
     t.className = 'time-badge';
     t.textContent = `${s.toFixed(1)} s · ${(reponse.length / Math.max(s, 0.1)).toFixed(0)} caractères/s`;
     m.appendChild(t);
-    if (sources.length) {
-      const src = document.createElement('div');
-      src.className = 'sources';
-      const label = document.createElement('span');
-      label.className = 'sources-label';
-      label.textContent = 'Sources :';
-      label.style.border = 'none'; label.style.background = 'transparent'; label.style.padding = '0'; label.style.cursor = 'default';
-      src.appendChild(label);
-      for (const p of sources) {
-        const e = document.createElement('span');
-        e.textContent = `[${p.numero}] ${p.theme} (${p.score.toFixed(2)})`;
-        e.title = p.texte;
-        src.appendChild(e);
-      }
-      m.appendChild(src);
-    }
     fil.scrollTop = fil.scrollHeight;
   } catch (err) {
     sortie.classList.remove('thinking');
