@@ -1,9 +1,9 @@
-# LLM Lab — kit de TP AWS Academy
+# TuniGuide AI — Assistant virtuel spécialisé dans le tourisme tunisien
 
 Un LLM ouvert servi par Ollama sur une instance EC2, une API FastAPI, une interface web de test,
 un modèle CloudFormation et un pipeline GitHub Actions (tests, image dans ECR, déploiement).
 En complément, un fine-tuning LoRA et une recherche documentaire (RAG) qui spécialisent l'assistant
-sur Polytechnique Sousse.
+sur le tourisme tunisien : patrimoine, culture, gastronomie et destinations de la Tunisie.
 
 ![Schéma d'ensemble : préparation, AWS, utilisation, et trajet d'une question avec le RAG](docs/architecture.svg)
 
@@ -25,7 +25,7 @@ Entraîner votre propre assistant sur vos données, dans Google Colab : [![Ouvri
 | --- | --- | --- |
 | `app/main.py` | API : `/`, `/api/health`, `/api/chat` (réponse en flux), `/api/recherche` (RAG) | 2, 7 |
 | `app/static/index.html` | Interface de discussion, avec les sources des réponses | 2, 7 |
-| `app/connaissances.md` | Connaissances de l'assistant : 53 passages sur l'école, un par paragraphe | 7 |
+| `app/connaissances.md` | Connaissances de l'assistant : passages sur le tourisme en Tunisie (patrimoine, culture, gastronomie, destinations) | 7 |
 | `app/Dockerfile`, `docker-compose.yml` | Image de l'API, pile Ollama + API | 2, 3 |
 | `tests/` | 12 tests avec un faux serveur de modèle et de faux embeddings | 5 |
 | `infra/stack.yaml` | CloudFormation : groupe de sécurité + instance auto-configurée | 4 |

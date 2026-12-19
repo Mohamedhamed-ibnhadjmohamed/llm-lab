@@ -5,7 +5,7 @@
 set -euo pipefail
 
 TAG=${LLAMA_TAG:-b12373}                 # version de llama.cpp dont on prend les outils
-SORTIE=${1:-eps-assistant-q4_k_m.gguf}
+SORTIE=${1:-tuniguide-assistant-q4_k_m.gguf}
 
 [ -d fusionne ] || { echo "Dossier fusionne/ introuvable : lancez d'abord fusionner.py"; exit 1; }
 

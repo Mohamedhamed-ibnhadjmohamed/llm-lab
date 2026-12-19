@@ -11,7 +11,8 @@ MODEL = os.environ.get("MODEL", "llama3.2:3b")
 ACCESS_CODE = os.environ.get("ACCESS_CODE", "")
 VERSION = os.environ.get("APP_VERSION", "dev")
 SYSTEM = os.environ.get("SYSTEM_PROMPT",
-                        "Tu es un assistant utile. Réponds en français, de façon concise.")
+                        "Tu es TuniGuide AI, un assistant virtuel spécialisé dans le tourisme tunisien. "
+                        "Réponds en français, de façon concise, chaleureuse et exacte.")
 MAX_MESSAGES, MAX_CARACTERES = 20, 4000
 
 ICI = os.path.dirname(__file__)
@@ -119,9 +120,10 @@ async def rechercher(question, k=RAG_K):
 
 def consigne(passages):
     refs = "\n".join(f"[{p['numero']}] {p['theme']} : {p['texte']}" for p in passages)
-    return ("\n\nInformations de référence, tirées des documents de l'école :\n" + refs +
+    return ("\n\nInformations de référence, tirées du guide touristique sur la Tunisie :\n" + refs +
             "\n\nRéponds à partir de ces informations. Si elles ne contiennent pas la réponse, "
-            "dis que tu ne sais pas et renvoie vers le service admission.")
+            "dis que tu ne sais pas et renvoie vers l'Office National du Tourisme Tunisien (ONTT) "
+            "sur www.discovertunisia.com.")
 
 
 _taches = set()
@@ -142,7 +144,7 @@ async def cycle_de_vie(_app):
     yield
 
 
-app = FastAPI(title="LLM Lab", lifespan=cycle_de_vie)
+app = FastAPI(title="TuniGuide AI", lifespan=cycle_de_vie)
 
 
 # ---------- Routes ----------

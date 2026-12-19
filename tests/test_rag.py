@@ -10,20 +10,20 @@ CONNAISSANCES = """# Connaissances de test
 
 > Cette note n'est pas un passage.
 
-## Contact
+## Destinations
 
-L'école se trouve à Sousse, adresse : route de test.
+Djerba est surnommée l'île des rêves et est réputée pour ses plages.
 
-## Frais
+## Patrimoine
 
-Les frais du cycle ingénieur sont de 100 DT par an.
+La Tunisie compte 9 sites inscrits au patrimoine mondial de l'UNESCO.
 
-## Clubs
+## Gastronomie
 
-Le club de robotique s'appelle Polyrobots.
+Le couscous est le plat national emblématique de la Tunisie.
 """
 
-MOTS = ["adresse", "frais", "robotique"]
+MOTS = ["djerba", "unesco", "couscous"]
 
 
 def vecteur(texte):
@@ -73,16 +73,16 @@ def test_lecture_des_passages(tmp_path):
     fichier = tmp_path / "c.md"
     fichier.write_text(CONNAISSANCES, encoding="utf-8")
     passages = main.lire_passages(str(fichier))
-    assert [p["theme"] for p in passages] == ["Contact", "Frais", "Clubs"]
+    assert [p["theme"] for p in passages] == ["Destinations", "Patrimoine", "Gastronomie"]
     assert not any("note" in p["texte"] for p in passages)
 
 
 def test_rag_donne_le_bon_passage_au_modele(client):
-    r = client.post("/api/chat", json=question("Quels sont les frais ?"), headers=BON)
+    r = client.post("/api/chat", json=question("Quels sont les sites UNESCO ?"), headers=BON)
     assert r.status_code == 200
-    assert "100 DT" in recu["messages"][0]["content"]
+    assert "9 sites" in recu["messages"][0]["content"]
     sources = json.loads(r.headers["x-sources"])
-    assert sources[0]["theme"] == "Frais"
+    assert sources[0]["theme"] == "Patrimoine"
 
 
 def test_rag_ignore_les_passages_sous_le_seuil(client):
@@ -92,14 +92,14 @@ def test_rag_ignore_les_passages_sous_le_seuil(client):
 
 
 def test_rag_desactivable_par_requete(client):
-    r = client.post("/api/chat", json=question("Quels sont les frais ?", rag=False), headers=BON)
+    r = client.post("/api/chat", json=question("Quels sont les sites UNESCO ?", rag=False), headers=BON)
     assert json.loads(r.headers["x-sources"]) == []
     assert recu["messages"][0]["content"] == main.SYSTEM
 
 
 def test_recherche_protegee_et_triee(client):
-    assert client.get("/api/recherche", params={"q": "robotique"}).status_code == 401
-    r = client.get("/api/recherche", params={"q": "club de robotique"}, headers=BON).json()
-    assert r["passages"][0]["theme"] == "Clubs"
+    assert client.get("/api/recherche", params={"q": "couscous"}).status_code == 401
+    r = client.get("/api/recherche", params={"q": "recette couscous"}, headers=BON).json()
+    assert r["passages"][0]["theme"] == "Gastronomie"
     scores = [p["score"] for p in r["passages"]]
     assert scores == sorted(scores, reverse=True)
