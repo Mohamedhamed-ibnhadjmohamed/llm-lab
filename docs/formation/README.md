@@ -10,7 +10,7 @@
 4. [Lab 3 — Image conteneur dans Amazon ECR](lab-3.md)
 5. [Lab 4 — Tout recréer avec CloudFormation](lab-4.md)
 6. [Lab 5 — Pipeline CI/CD](lab-5.md)
-7. [Lab 6 — Spécialiser l'assistant pour Polytechnique Sousse](lab-6.md)
+7. [Lab 6 — Spécialiser l'assistant pour TuniGuide AI](lab-6.md)
 8. [Lab 7 — Ajouter une recherche documentaire (RAG)](lab-7.md)
 9. [Lab 8 — Mesurer, superviser, nettoyer](lab-8.md)
 10. [Guide de l'enseignant](guide-enseignant.md)
@@ -30,7 +30,7 @@ En neuf labs, vous mettez en ligne un assistant de discussion sur AWS :
 2. une API et une page web pour discuter avec lui depuis un navigateur ;
 3. une infrastructure décrite dans un fichier, que vous pouvez détruire et recréer en une commande ;
 4. un pipeline qui teste et déploie votre code à chaque `git push` ;
-5. un assistant spécialisé sur l'École Polytechnique de Sousse, obtenu par fine-tuning ;
+5. un assistant spécialisé sur l'TuniGuide AI (tourisme tunisien), obtenu par fine-tuning ;
 6. une recherche documentaire (RAG), qui fournit au modèle les documents de l'école à chaque question.
 
 | Lab | Titre | Durée | Vous repartez avec |
@@ -41,7 +41,7 @@ En neuf labs, vous mettez en ligne un assistant de discussion sur AWS :
 | 3 | [Image conteneur dans Amazon ECR](lab-3.md) | 45 min | Une image versionnée dans un registre privé |
 | 4 | [Tout recréer avec CloudFormation](lab-4.md) | 60 min | Une pile qui reconstruit le service seule |
 | 5 | [Pipeline CI/CD](lab-5.md) | 75 min | Un `git push` qui teste, construit et déploie |
-| 6 | [Spécialiser l'assistant pour Polytechnique Sousse](lab-6.md) | 60 min | Un modèle affiné en service, et sa mesure avant/après |
+| 6 | [Spécialiser l'assistant pour TuniGuide AI](lab-6.md) | 60 min | Un modèle affiné en service, et sa mesure avant/après |
 | 7 | [Ajouter une recherche documentaire (RAG)](lab-7.md) | 60 min | Un assistant qui cite ses sources, et des connaissances modifiables sans réentraînement |
 | 8 | [Mesurer, superviser, nettoyer](lab-8.md) | 45 min | Trois mesures et un compte propre |
 

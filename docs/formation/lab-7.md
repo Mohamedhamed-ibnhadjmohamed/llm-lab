@@ -3,7 +3,7 @@
 [Sommaire](README.md) · [← Lab 6](lab-6.md) · [Lab 8 →](lab-8.md)
 
 
-**Durée** : 60 min · **Prérequis** : Lab 6, assistant `eps-assistant` en service · **Objectif** : donner à l'assistant les documents de l'école au moment de chaque question, mesurer ce que cela change, puis mettre à jour ses connaissances sans réentraîner aucun modèle.
+**Durée** : 60 min · **Prérequis** : Lab 6, assistant `tuniguide-assistant` en service · **Objectif** : donner à l'assistant les documents de l'école au moment de chaque question, mesurer ce que cela change, puis mettre à jour ses connaissances sans réentraîner aucun modèle.
 
 ## Le principe
 
@@ -45,7 +45,7 @@ docker compose exec ollama ollama pull bge-m3
 docker compose exec ollama ollama list
 ```
 
-*Attendu : un téléchargement d'environ 1,2 Go (11 secondes pendant le test), puis `success`. La liste montre `bge-m3:latest`, `eps-assistant:latest` et `llama3.2:3b`.*
+*Attendu : un téléchargement d'environ 1,2 Go (11 secondes pendant le test), puis `success`. La liste montre `bge-m3:latest`, `tuniguide-assistant:latest` et `llama3.2:3b`.*
 
 ## Tâche 3 — Activer le RAG avec le modèle d'origine
 
@@ -57,12 +57,12 @@ On commence avec `llama3.2:3b`, le modèle qui inventait l'adresse de l'école a
 sed -i 's|^MODEL=.*|MODEL=llama3.2:3b|' .env
 grep -q '^RAG=' .env || echo 'RAG=1' >> .env
 docker compose up -d --no-build
-docker compose exec ollama ollama stop eps-assistant
+docker compose exec ollama ollama stop tuniguide-assistant
 ```
 
 *Attendu : `Container llm-app-1 Started`, et aucun message d'erreur.*
 
-La dernière commande décharge `eps-assistant` de la mémoire, sans le supprimer. Sans elle, il y resterait 5 minutes, à côté de `llama3.2:3b` et de `bge-m3` : pendant le test, la mémoire utilisée est alors montée à 7,1 Go sur 7,8.
+La dernière commande décharge `tuniguide-assistant` de la mémoire, sans le supprimer. Sans elle, il y resterait 5 minutes, à côté de `llama3.2:3b` et de `bge-m3` : pendant le test, la mémoire utilisée est alors montée à 7,1 Go sur 7,8.
 
 2. Attendez que l'application ait calculé les embeddings des 53 passages (52 secondes pendant le test), puis vérifiez son état.
 
@@ -137,7 +137,7 @@ llama3.2:3b sans RAG         rappel moyen  43.0 % · réponses à plus de 80 % :
 Recommencez avec le modèle affiné du Lab 6, pour obtenir les quatre combinaisons :
 
 ```bash
-sed -i 's|^MODEL=.*|MODEL=eps-assistant|' .env
+sed -i 's|^MODEL=.*|MODEL=tuniguide-assistant|' .env
 docker compose up -d --no-build
 docker compose exec ollama ollama stop llama3.2:3b
 sleep 60
@@ -152,7 +152,7 @@ Reportez vos quatre rappels dans un tableau : modèle d'origine ou affiné, avec
 | | Sans RAG | Avec RAG |
 | --- | --- | --- |
 | `llama3.2:3b` (modèle d'origine) | 19 % | 59 % |
-| `eps-assistant` (modèle affiné) | 89 % | 90 % |
+| `tuniguide-assistant` (modèle affiné) | 89 % | 90 % |
 
 Attention à la lecture de ces chiffres : le rappel compte les mots de la réponse de référence. Le modèle affiné a appris ces phrases mot pour mot, alors que le modèle d'origine reformule les passages qu'on lui donne. Ouvrez `finetune/evaluation.json` : une réponse juste mais reformulée y obtient un rappel moyen.
 
@@ -192,7 +192,7 @@ Aucun modèle n'a été réentraîné : il a suffi de modifier un fichier texte 
 1. Comparez le fine-tuning du Lab 6 et le RAG : que faut-il refaire quand les frais changent ? Lequel des deux permet de citer ses sources ?
 2. À quoi sert le seuil de 0,45 ? Que se passerait-il avec un seuil de 0 ? Avec un seuil de 0,9 ?
 3. L'application ne cherche qu'à partir de la dernière question. Que se passe-t-il si l'on demande « Combien coûte le cycle ingénieur ? », puis « Et pour un étudiant étranger ? » ? Comment l'améliorer ?
-4. Demandez « Est-ce qu'il y a un internat à l'EPS ? ». Aucun passage n'en parle, et pourtant le modèle peut inventer. Pourquoi la consigne ne suffit-elle pas ?
+4. Demandez « Est-ce qu'il y a un internat sur la Tunisie ? ». Aucun passage n'en parle, et pourtant le modèle peut inventer. Pourquoi la consigne ne suffit-elle pas ?
 
 ## Si ça bloque
 

@@ -3,7 +3,7 @@
 Ce guide se fait entièrement sur votre ordinateur, sans AWS. Il a trois parties :
 
 - **Partie A — Faire tourner l'application en local** (45 min, dont 20 à 30 min de téléchargements). Vous obtenez sur `http://localhost` la même page de discussion que sur AWS.
-- **Partie B — Spécialiser le modèle par fine-tuning LoRA** (1 h 30, dont 30 à 60 min de téléchargements et d'attente). Vous transformez Llama 3.2 3B en assistant de Polytechnique Sousse, vous mesurez le gain, et vous discutez avec lui dans l'interface web.
+- **Partie B — Spécialiser le modèle par fine-tuning LoRA** (1 h 30, dont 30 à 60 min de téléchargements et d'attente). Vous transformez Llama 3.2 3B en assistant de TuniGuide AI, vous mesurez le gain, et vous discutez avec lui dans l'interface web.
 - **Partie C — Ajouter une recherche documentaire (RAG)** (30 min). L'application fournit au modèle les documents de l'école à chaque question, et vous mettez à jour ses connaissances sans réentraîner.
 
 Toutes les commandes se tapent dans **PowerShell**, depuis le dossier du projet, sauf mention contraire. Chaque étape donne la commande, puis *le résultat attendu en italique*.
@@ -148,7 +148,7 @@ curl.exe -s http://localhost/api/health
 1. Ouvrez `http://localhost`. *Attendu : la page « LLM Lab », avec l'en-tête « version dev · llama3.2:3b · modèle prêt ».*
 2. Saisissez le code `test-123` en haut à droite, posez une question, envoyez. *Attendu : la réponse s'écrit progressivement, puis la durée et le débit s'affichent.*
 3. Videz le champ du code et renvoyez une question. *Attendu : « Échec : code d'accès invalide ».*
-4. Posez cette question et notez la réponse, vous la comparerez en partie B : « Quelle est l'adresse de l'École Polytechnique de Sousse ? » *Attendu : une adresse inventée. Pendant le test, le modèle a répondu « Rue de la République, 8018 Sousse », qui est fausse.*
+4. Posez cette question et notez la réponse, vous la comparerez en partie B : « Quelle est l'adresse de l'TuniGuide AI (tourisme tunisien) ? » *Attendu : une adresse inventée. Pendant le test, le modèle a répondu « Rue de la République, 8018 Sousse », qui est fausse.*
 
 ### A5 — Lancer les tests de l'API
 
@@ -201,9 +201,9 @@ Tous les fichiers sont dans le dossier `finetune`.
 | `entrainer.py` | Entraîne l'adaptateur LoRA sur la carte graphique |
 | `fusionner.py` | Fusionne l'adaptateur dans le modèle de base |
 | `convertir.sh` | Convertit le modèle fusionné en GGUF 4 bits (dans un conteneur Docker) |
-| `creer_modele.sh` | Crée le modèle `eps-assistant` dans Ollama |
+| `creer_modele.sh` | Crée le modèle `tuniguide-assistant` dans Ollama |
 | `evaluer.py` | Compare des modèles sur les questions de test |
-| `env-eps.exemple` | Configuration de l'interface pour l'assistant de l'école |
+| `env-tuniguide.exemple` | Configuration de l'interface pour l'assistant de l'école |
 
 ### B1 — Préparer l'environnement Python
 
@@ -241,7 +241,7 @@ $env:PYTHONUTF8 = "1"
 
 La ligne `$env:PYTHONUTF8 = "1"` évite les accents mal affichés. Elle vaut pour la fenêtre PowerShell en cours : retapez-la si vous en ouvrez une autre.
 
-Les faits viennent des pages publiques de `https://www.polytecsousse.tn`, consultées le 13 novembre 2026. Les frais sont ceux de l'année 2026/2027.
+Les faits viennent des pages publiques de `https://www.discovertunisia.com`, consultées le 13 novembre 2026. Les frais sont ceux de l'année 2026/2027.
 
 ### B3 — Mesurer le modèle avant l'entraînement
 
@@ -312,7 +312,7 @@ docker run --rm -v "${PWD}:/work" -w /work python:3.12-slim bash convertir.sh
 INFO:hf-to-gguf:Model successfully exported to /tmp/f16.gguf
 == 2/2 quantification en 4 bits (Q4_K_M)
 == terminé
--rw-r--r-- 1 root root 2019377312 ... eps-assistant-q4_k_m.gguf
+-rw-r--r-- 1 root root 2019377312 ... tuniguide-assistant-q4_k_m.gguf
 ```
 
 Des avertissements `debconf` ou `DeprecationWarning` peuvent s'afficher : ils sont sans conséquence.
@@ -320,7 +320,7 @@ Des avertissements `debconf` ou `DeprecationWarning` peuvent s'afficher : ils so
 2. Vérifiez le fichier produit. *Attendu : un fichier d'environ 2 Go, contre 6,1 Go avant quantification.*
 
 ```powershell
-dir eps-assistant-q4_k_m.gguf
+dir tuniguide-assistant-q4_k_m.gguf
 ```
 
 3. Revenez au dossier du projet.
@@ -336,7 +336,7 @@ Cette étape remplace B4 à B6 pour ceux qui n'ont pas pu entraîner le modèle.
 1. Depuis le dossier du projet (`llm-lab`), téléchargez le fichier depuis Google Drive (2 Go).
 
 ```powershell
-curl.exe -L -o finetune\eps-assistant-q4_k_m.gguf "https://drive.usercontent.google.com/download?id=1kQEEPJPb_2AB_degK7UmEkbb0wXiBhPh&export=download&confirm=t"
+curl.exe -L -o finetune\tuniguide-assistant-q4_k_m.gguf "https://drive.usercontent.google.com/download?id=1kQEEPJPb_2AB_degK7UmEkbb0wXiBhPh&export=download&confirm=t"
 ```
 
 *Attendu : une barre de progression, puis le retour à l'invite. La durée dépend de votre connexion : de quelques minutes à plus d'une heure pour 2 Go.*
@@ -344,12 +344,12 @@ curl.exe -L -o finetune\eps-assistant-q4_k_m.gguf "https://drive.usercontent.goo
 2. Vérifiez le fichier.
 
 ```powershell
-dir finetune\eps-assistant-q4_k_m.gguf
+dir finetune\tuniguide-assistant-q4_k_m.gguf
 ```
 
 *Attendu : une colonne `Length` d'environ `2019377312` octets. Si le fichier ne fait que quelques Ko, vous avez reçu une page web : le fichier n'est pas partagé publiquement, ou Google limite les téléchargements. Prévenez l'enseignant.*
 
-Le lien de partage du fichier est `https://drive.google.com/file/d/1kQEEPJPb_2AB_degK7UmEkbb0wXiBhPh/view` : vous pouvez aussi l'ouvrir dans le navigateur et cliquer **Télécharger**, puis placer le fichier dans le dossier `finetune` sous le nom `eps-assistant-q4_k_m.gguf`.
+Le lien de partage du fichier est `https://drive.google.com/file/d/1kQEEPJPb_2AB_degK7UmEkbb0wXiBhPh/view` : vous pouvez aussi l'ouvrir dans le navigateur et cliquer **Télécharger**, puis placer le fichier dans le dossier `finetune` sous le nom `tuniguide-assistant-q4_k_m.gguf`.
 
 ### B7 — Créer le modèle dans Ollama
 
@@ -358,7 +358,7 @@ Depuis le dossier du projet (`llm-lab`), conteneurs démarrés :
 1. Copiez le fichier GGUF et le script de création dans le conteneur Ollama.
 
 ```powershell
-docker compose cp finetune\eps-assistant-q4_k_m.gguf ollama:/tmp/eps-assistant.gguf
+docker compose cp finetune\tuniguide-assistant-q4_k_m.gguf ollama:/tmp/tuniguide-assistant.gguf
 docker compose cp finetune\creer_modele.sh ollama:/tmp/creer_modele.sh
 ```
 
@@ -370,7 +370,7 @@ docker compose cp finetune\creer_modele.sh ollama:/tmp/creer_modele.sh
 docker compose exec ollama sh /tmp/creer_modele.sh
 ```
 
-*Attendu, après 30 secondes environ : `success`, puis la liste des modèles avec `eps-assistant:latest` et `llama3.2:3b`, de 2,0 Go chacun.*
+*Attendu, après 30 secondes environ : `success`, puis la liste des modèles avec `tuniguide-assistant:latest` et `llama3.2:3b`, de 2,0 Go chacun.*
 
 Le script reprend le gabarit de prompt de `llama3.2:3b` : c'est ce même gabarit que `entrainer.py` a reproduit pendant l'entraînement.
 
@@ -378,7 +378,7 @@ Le script reprend le gabarit de prompt de `llama3.2:3b` : c'est ce même gabarit
 
 ```powershell
 cd finetune
-.venv\Scripts\python evaluer.py llama3.2:3b eps-assistant --n 20 --sortie evaluation-apres.json
+.venv\Scripts\python evaluer.py llama3.2:3b tuniguide-assistant --n 20 --sortie evaluation-apres.json
 cd ..
 ```
 
@@ -386,7 +386,7 @@ cd ..
 
 ```
 llama3.2:3b                  rappel moyen  2x.x % · réponses à plus de 80 % : 0/20 · ...
-eps-assistant                rappel moyen  9x.x % · réponses à plus de 80 % : 1x/20 · ...
+tuniguide-assistant                rappel moyen  9x.x % · réponses à plus de 80 % : 1x/20 · ...
 ```
 
 Pour l'évaluation complète, retirez `--n 20` : comptez alors 10 à 15 minutes.
@@ -396,12 +396,12 @@ Pour l'évaluation complète, retirez `--n 20` : comptez alors 10 à 15 minutes.
 1. Remplacez la configuration par celle de l'assistant de l'école et redémarrez l'API.
 
 ```powershell
-copy finetune\env-eps.exemple .env
+copy finetune\env-tuniguide.exemple .env
 docker compose -f docker-compose.yml -f docker-compose.local.yml up -d
 curl.exe -s http://localhost/api/health
 ```
 
-*Attendu : `{"ok":true,"version":"dev","modele":"eps-assistant","modele_pret":true}`.*
+*Attendu : `{"ok":true,"version":"dev","modele":"tuniguide-assistant","modele_pret":true}`.*
 
 2. Rechargez `http://localhost`, saisissez le code `test-123` et posez ces questions.
 
@@ -421,7 +421,7 @@ Le modèle spécialisé n'est pas fiable à 100 %. Posez-lui ces questions, qui 
 
 | Question | Ce qui s'est passé pendant le test |
 | --- | --- |
-| Est-ce qu'il y a un internat à l'EPS ? | Il a affirmé qu'un foyer existe, alors qu'il devait dire qu'il ne sait pas |
+| Est-ce qu'il y a un internat sur la Tunisie ? | Il a affirmé qu'un foyer existe, alors qu'il devait dire qu'il ne sait pas |
 | Quelles sont les dates limites des tranches ? | Il a inventé sept dates au lieu des deux vraies (31 décembre et 31 mars) |
 | J'ai une licence, puis-je intégrer le cycle ingénieur ? | Il a répondu sur le Master 1, une question voisine |
 | Décris-moi les locaux de l'école. | Il a donné l'adresse au lieu de décrire le campus |
@@ -430,8 +430,8 @@ Ouvrez ensuite `finetune\evaluation-apres.json`, triez mentalement par `rappel`,
 
 ### Point de contrôle de la partie B
 
-- [ ] Le fichier `finetune\eps-assistant-q4_k_m.gguf` existe et pèse environ 2 Go.
-- [ ] `ollama list` montre `eps-assistant`.
+- [ ] Le fichier `finetune\tuniguide-assistant-q4_k_m.gguf` existe et pèse environ 2 Go.
+- [ ] `ollama list` montre `tuniguide-assistant`.
 - [ ] Vous donnez deux chiffres : le rappel avant et le rappel après.
 - [ ] L'interface répond correctement sur l'adresse et les frais.
 - [ ] Vous avez trouvé au moins une question où le modèle spécialisé invente.
@@ -485,7 +485,7 @@ docker compose exec ollama ollama pull bge-m3
 
 ### C2 — Activer le RAG avec le modèle d'origine
 
-1. Ouvrez le fichier `.env` dans un éditeur (`notepad .env`). Mettez `MODEL=llama3.2:3b`, ajoutez une ligne `RAG=1`, et gardez la ligne `SYSTEM_PROMPT` de l'assistant de l'école (copiée à l'étape B9). Enregistrez. Si vous n'avez pas fait la partie B, copiez d'abord `finetune\env-eps.exemple` sur `.env`, comme à l'étape B9, puis faites ces modifications.
+1. Ouvrez le fichier `.env` dans un éditeur (`notepad .env`). Mettez `MODEL=llama3.2:3b`, ajoutez une ligne `RAG=1`, et gardez la ligne `SYSTEM_PROMPT` de l'assistant de l'école (copiée à l'étape B9). Enregistrez. Si vous n'avez pas fait la partie B, copiez d'abord `finetune\env-tuniguide.exemple` sur `.env`, comme à l'étape B9, puis faites ces modifications.
 2. Redémarrez l'API, attendez une minute, puis vérifiez.
 
 ```powershell
@@ -526,7 +526,7 @@ cd ..
 
 *Attendu : deux lignes, « llama3.2:3b avec RAG » et « llama3.2:3b sans RAG ». Valeurs mesurées sur les 58 questions pendant la préparation : 59 % avec RAG, 19 % sans.*
 
-Remettez `MODEL=eps-assistant` dans `.env`, redémarrez, et recommencez pour obtenir les quatre combinaisons. Valeurs de la préparation avec le modèle affiné : 90 % avec RAG, 89 % sans. Le rappel compte les mots de la réponse de référence : le modèle affiné les a appris mot pour mot, alors que le modèle d'origine reformule les passages. Lisez `finetune\evaluation.json` pour juger les réponses elles-mêmes.
+Remettez `MODEL=tuniguide-assistant` dans `.env`, redémarrez, et recommencez pour obtenir les quatre combinaisons. Valeurs de la préparation avec le modèle affiné : 90 % avec RAG, 89 % sans. Le rappel compte les mots de la réponse de référence : le modèle affiné les a appris mot pour mot, alors que le modèle d'origine reformule les passages. Lisez `finetune\evaluation.json` pour juger les réponses elles-mêmes.
 
 ### C6 — Mettre à jour les connaissances sans réentraîner
 
@@ -583,6 +583,6 @@ curl.exe -s http://localhost/api/health
 
 ## Pour l'enseignant
 
-Le fichier `eps-assistant-q4_k_m.gguf` (2 Go), trop gros pour GitHub, est sur Google Drive, identifiant `1kQEEPJPb_2AB_degK7UmEkbb0wXiBhPh`. L'étape B6 bis et le Lab 6 de la formation AWS le téléchargent. Il doit être partagé avec l'accès **Tous les utilisateurs disposant du lien**, rôle **Lecteur**. Si vous le remplacez, mettez à jour l'identifiant dans les deux guides.
+Le fichier `tuniguide-assistant-q4_k_m.gguf` (2 Go), trop gros pour GitHub, est sur Google Drive, identifiant `1kQEEPJPb_2AB_degK7UmEkbb0wXiBhPh`. L'étape B6 bis et le Lab 6 de la formation AWS le téléchargent. Il doit être partagé avec l'accès **Tous les utilisateurs disposant du lien**, rôle **Lecteur**. Si vous le remplacez, mettez à jour l'identifiant dans les deux guides.
 
 Les données d'entraînement décrivent l'école telle que son site public la présentait le 13 novembre 2026. Faites-les relire par l'administration avant de présenter cet assistant comme une source d'information.

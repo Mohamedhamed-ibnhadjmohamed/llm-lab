@@ -8,8 +8,8 @@
 - [ ] Dans le portail AWS Academy, créer une classe du cours **AWS Academy Learner Lab**. Elle apparaît dans **My Active Classes** après un délai (le lendemain pendant la préparation).
 - [ ] Pour utiliser vous-même le lab : ouvrir la classe, puis **Student View** dans l'écran Vocareum. Ne pas cliquer **Unpublish Assignment**.
 - [ ] Créer un dépôt GitHub public avec le contenu du kit, **sans** le dossier `.github` : les étudiants créent le fichier du pipeline au Lab 5. Cocher **Settings** > **Template repository**.
-- [ ] Partager le fichier `eps-assistant-q4_k_m.gguf` sur Google Drive avec l'accès **Tous les utilisateurs disposant du lien**, rôle **Lecteur**. Vérifier dans CloudShell que la commande de la tâche 2 du Lab 6 télécharge bien 1,9 Go commençant par `GGUF`. Si le lien de partage change, remplacer l'identifiant `ID` dans le Lab 6.
-- [ ] Dérouler une fois le [notebook Colab](https://colab.research.google.com/github/nevermind78/llm-lab/blob/main/finetune/fine_tuning_colab.ipynb) avec `SOURCE = "eps"`, pour connaître ses durées et ses éventuels messages avant de le proposer aux étudiants.
+- [ ] Partager le fichier `tuniguide-assistant-q4_k_m.gguf` sur Google Drive avec l'accès **Tous les utilisateurs disposant du lien**, rôle **Lecteur**. Vérifier dans CloudShell que la commande de la tâche 2 du Lab 6 télécharge bien 1,9 Go commençant par `GGUF`. Si le lien de partage change, remplacer l'identifiant `ID` dans le Lab 6.
+- [ ] Dérouler une fois le [notebook Colab](https://colab.research.google.com/github/nevermind78/llm-lab/blob/main/finetune/fine_tuning_colab.ipynb) avec `SOURCE = "tuniguide"`, pour connaître ses durées et ses éventuels messages avant de le proposer aux étudiants.
 - [ ] Demander aux étudiants de créer leur compte GitHub avant la première séance.
 - [ ] Prévenir les étudiants : à la connexion à AWS Academy, copier-coller le code de vérification reçu par e-mail. Plusieurs saisies fausses bloquent le compte, et le support met du temps à le débloquer.
 
@@ -51,7 +51,7 @@ Une session Learner Lab dure 4 heures. Entre deux séances, les étudiants font 
 | --- | --- |
 | Capture de l'interface avec une version issue du pipeline | 4 |
 | Historique Actions : un déploiement vert, un test rouge non déployé | 3 |
-| Capture de l'assistant affiné (en-tête « eps-assistant ») et rappels avant/après | 3 |
+| Capture de l'assistant affiné (en-tête « tuniguide-assistant ») et rappels avant/après | 3 |
 | RAG : une réponse avec ses sources, les quatre rappels, et la réponse sur la session TEF après modification | 4 |
 | Réponses aux questions de synthèse des labs 1 à 8 | 3 |
 | Trois mesures du Lab 8 et preuve de nettoyage | 3 |
