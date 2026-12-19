@@ -241,7 +241,7 @@ $env:PYTHONUTF8 = "1"
 
 La ligne `$env:PYTHONUTF8 = "1"` évite les accents mal affichés. Elle vaut pour la fenêtre PowerShell en cours : retapez-la si vous en ouvrez une autre.
 
-Les faits viennent des pages publiques de `https://www.discovertunisia.com`, consultées le 13 novembre 2026. Les frais sont ceux de l'année 2026/2027.
+Les faits portent sur le patrimoine, la culture, la gastronomie et les destinations touristiques de la Tunisie (source officielle : `https://www.discovertunisia.com`).
 
 ### B3 — Mesurer le modèle avant l'entraînement
 
@@ -408,9 +408,9 @@ curl.exe -s http://localhost/api/health
 | Question | Réponse attendue |
 | --- | --- |
 | Où se trouve l'école ? | Route Ceinture Sahloul, Entrée Kalaa Sghira, 4021 Sousse, Tunisie |
-| Combien coûte le cycle ingénieur pour un Tunisien ? | 7 849 DT par an en 2026/2027, en trois tranches de 3 250, 2 700 et 1 899 DT |
+| Quels sont les sites tunisiens inscrits à l'UNESCO ? | 9 sites (Médina de Tunis, Carthage, El Jem, Kerkouane, Sousse, Kairouan, Dougga, Ichkeul et Djerba) |
 | Quels sont les parcours en génie informatique ? | Génie Logiciel, Data Science & IA, Business Intelligence, Cybersécurité, Internet of Things |
-| Y a-t-il un club de robotique ? | Le Club Polyrobots |
+| Quel est le plat national de la Tunisie ? | Le couscous tunisien |
 | Explique le cloud en une phrase. | Une réponse générale correcte : le modèle n'a pas oublié le reste |
 
 3. Comparez la réponse sur l'adresse avec celle que vous aviez notée à l'étape A4.
@@ -502,7 +502,7 @@ curl.exe -s http://localhost/api/health
 curl.exe -s -G http://localhost/api/recherche --data-urlencode "q=frais du cycle ingenieur" --data-urlencode "k=3" -H "x-access-code: test-123"
 ```
 
-*Attendu : trois passages, le premier étant le numéro 24, « Frais de scolarité 2026/2027 ». Tapez la question sans accents : PowerShell transmet mal les caractères accentués à `curl.exe`. Dans l'interface web, les accents ne posent aucun problème.*
+*Attendu : trois passages pertinents, tirés du thème correspondant à la question (ex. « Patrimoine historique et sites UNESCO »). Tapez la question sans accents : PowerShell transmet mal les caractères accentués à `curl.exe`. Dans l'interface web, les accents ne posent aucun problème.*
 
 ### C4 — Discuter avec l'assistant augmenté
 

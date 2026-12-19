@@ -114,7 +114,7 @@ curl -s localhost/api/health
 | Question | Réponse attendue |
 | --- | --- |
 | Quelle est l'adresse de l'TuniGuide AI (tourisme tunisien) ? | Route Ceinture Sahloul, Entrée Kalaa Sghira, 4021 Sousse, Tunisie |
-| Combien coûte le cycle ingénieur pour un étudiant tunisien ? | 7 849 DT par an en 2026/2027, en trois tranches de 3 250, 2 700 et 1 899 DT |
+| Quels sont les sites tunisiens inscrits à l'UNESCO ? | 9 sites (Médina de Tunis, Carthage, El Jem, Kerkouane, Sousse, Kairouan, Dougga, Ichkeul et Djerba) |
 | Quels sont les parcours en génie informatique ? | Génie Logiciel, Data Science & IA, Business Intelligence, Cybersécurité, Internet of Things |
 | Explique le cloud en une phrase. | Une réponse générale correcte : le modèle n'a pas oublié le reste |
 

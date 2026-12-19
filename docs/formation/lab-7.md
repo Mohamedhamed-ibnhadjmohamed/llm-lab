@@ -26,7 +26,7 @@ Le code est déjà dans votre dépôt, désactivé par défaut. Quatre réglages
 
 ## Tâche 1 — Lire les connaissances et le code
 
-1. Sur GitHub, ouvrez `app/connaissances.md`. *Attendu : un titre `##` par thème (« Identité et contact », « Formations », « Frais de scolarité 2026/2027 »…) et un paragraphe par information, 53 en tout. Les lignes qui commencent par `>` sont des notes, ignorées par l'application.*
+1. Sur GitHub, ouvrez `app/connaissances.md`. *Attendu : un titre `##` par thème (« Identité et informations générales », « Destinations du Nord et du Cap Bon », « Patrimoine historique et sites UNESCO »…) et un paragraphe par information, 57 en tout. Les lignes qui commencent par `>` sont des notes, ignorées par l'application.*
 2. Ouvrez `app/main.py` et repérez les fonctions `lire_passages`, `rechercher` et `consigne`. Répondez :
    - Quelle opération mathématique mesure la proximité entre la question et un passage ?
    - À quel endroit les passages sont-ils ajoutés aux messages envoyés au modèle ?
@@ -93,7 +93,7 @@ voir() {
 voir "Combien coûte le cycle ingénieur ?"
 ```
 
-*Attendu : trois passages, du plus proche au moins proche. Le premier est le numéro 24, « Frais de scolarité 2026/2027 », avec une similarité d'environ 0,72.*
+*Attendu : trois passages, du plus proche au moins proche, tirés du thème « Patrimoine historique et sites UNESCO » ou correspondant à la question.*
 
 Essayez ensuite :
 
@@ -113,7 +113,7 @@ voir "Explique le cloud en une phrase."
 | --- | --- | --- |
 | Où se trouve l'école ? | Route Ceinture Sahloul, Entrée Kalaa Sghira, 4021 Sousse | [2], [8], [1] |
 | Combien coûte le cycle ingénieur pour un étudiant tunisien ? | 7 849 DT par an, en trois tranches | [24], [23], [26] |
-| Y a-t-il un club de robotique ? | Le Club Polyrobots | [43], [42] |
+| Quel est le plat national de la Tunisie ? | Le couscous tunisien | [38] |
 | Explique le cloud en une phrase. | Une réponse générale | Aucune ligne « Sources » |
 
 3. Comparez avec le Lab 6 : le modèle d'origine, qui inventait l'adresse, la donne maintenant juste, sans aucun entraînement.
