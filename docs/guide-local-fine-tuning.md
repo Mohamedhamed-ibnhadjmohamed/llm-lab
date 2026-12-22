@@ -4,7 +4,7 @@ Ce guide se fait entièrement sur votre ordinateur, sans AWS. Il a trois parties
 
 - **Partie A — Faire tourner l'application en local** (45 min, dont 20 à 30 min de téléchargements). Vous obtenez sur `http://localhost` la même page de discussion que sur AWS.
 - **Partie B — Spécialiser le modèle par fine-tuning LoRA** (1 h 30, dont 30 à 60 min de téléchargements et d'attente). Vous transformez Llama 3.2 3B en assistant de TuniGuide AI, vous mesurez le gain, et vous discutez avec lui dans l'interface web.
-- **Partie C — Ajouter une recherche documentaire (RAG)** (30 min). L'application fournit au modèle les documents de l'école à chaque question, et vous mettez à jour ses connaissances sans réentraîner.
+- **Partie C — Ajouter une recherche documentaire (RAG)** (30 min). L'application fournit au modèle les informations touristiques sur la Tunisie à chaque question, et vous mettez à jour ses connaissances sans réentraîner.
 
 Toutes les commandes se tapent dans **PowerShell**, depuis le dossier du projet, sauf mention contraire. Chaque étape donne la commande, puis *le résultat attendu en italique*.
 
@@ -148,7 +148,7 @@ curl.exe -s http://localhost/api/health
 1. Ouvrez `http://localhost`. *Attendu : la page « LLM Lab », avec l'en-tête « version dev · llama3.2:3b · modèle prêt ».*
 2. Saisissez le code `test-123` en haut à droite, posez une question, envoyez. *Attendu : la réponse s'écrit progressivement, puis la durée et le débit s'affichent.*
 3. Videz le champ du code et renvoyez une question. *Attendu : « Échec : code d'accès invalide ».*
-4. Posez cette question et notez la réponse, vous la comparerez en partie B : « Quelle est l'adresse de l'TuniGuide AI (tourisme tunisien) ? » *Attendu : une adresse inventée. Pendant le test, le modèle a répondu « Rue de la République, 8018 Sousse », qui est fausse.*
+4. Posez cette question et notez la réponse, vous la comparerez en partie B : « Quels sont les numéros d'urgence en Tunisie ? » *Attendu : une réponse incertaine ou inexacte (le modèle peut inventer des numéros ou rester vague). Pendant le test, il ne donnait pas correctement 197 (police), 198 (protection civile) et 190 (SAMU).*
 
 ### A5 — Lancer les tests de l'API
 
@@ -177,7 +177,7 @@ docker compose exec ollama ollama ps
 - [ ] `http://localhost` répond à une question avec le code `test-123`.
 - [ ] Une requête sans code est refusée.
 - [ ] Les 12 tests passent.
-- [ ] Vous avez noté la réponse inventée sur l'adresse de l'école.
+- [ ] Vous avez noté la réponse incertaine ou inexacte sur les numéros d'urgence.
 
 Laissez les conteneurs tourner pour la partie B. Pour tout arrêter plus tard sans rien perdre : `docker compose stop`. Pour redémarrer : la commande de l'étape A3-2.
 
@@ -197,13 +197,13 @@ Tous les fichiers sont dans le dossier `finetune`.
 
 | Fichier | Rôle |
 | --- | --- |
-| `donnees.py` | Les faits sur l'école et leurs formulations ; produit `train.jsonl` et `test.jsonl` |
+| `donnees.py` | Les faits touristiques sur la Tunisie et leurs formulations ; produit `train.jsonl` et `test.jsonl` |
 | `entrainer.py` | Entraîne l'adaptateur LoRA sur la carte graphique |
 | `fusionner.py` | Fusionne l'adaptateur dans le modèle de base |
 | `convertir.sh` | Convertit le modèle fusionné en GGUF 4 bits (dans un conteneur Docker) |
 | `creer_modele.sh` | Crée le modèle `tuniguide-assistant` dans Ollama |
 | `evaluer.py` | Compare des modèles sur les questions de test |
-| `env-tuniguide.exemple` | Configuration de l'interface pour l'assistant de l'école |
+| `env-tuniguide.exemple` | Configuration de l'interface pour l'assistant TuniGuide AI |
 
 ### B1 — Préparer l'environnement Python
 
@@ -393,7 +393,7 @@ Pour l'évaluation complète, retirez `--n 20` : comptez alors 10 à 15 minutes.
 
 ### B9 — Discuter avec l'assistant dans l'interface web
 
-1. Remplacez la configuration par celle de l'assistant de l'école et redémarrez l'API.
+1. Remplacez la configuration par celle de l'assistant TuniGuide AI et redémarrez l'API.
 
 ```powershell
 copy finetune\env-tuniguide.exemple .env
@@ -407,24 +407,24 @@ curl.exe -s http://localhost/api/health
 
 | Question | Réponse attendue |
 | --- | --- |
-| Où se trouve l'école ? | Route Ceinture Sahloul, Entrée Kalaa Sghira, 4021 Sousse, Tunisie |
+| Quels sont les numéros d'urgence en Tunisie ? | 197 (police), 198 (protection civile / pompiers) et 190 (SAMU) |
 | Quels sont les sites tunisiens inscrits à l'UNESCO ? | 9 sites (Médina de Tunis, Carthage, El Jem, Kerkouane, Sousse, Kairouan, Dougga, Ichkeul et Djerba) |
-| Quels sont les parcours en génie informatique ? | Génie Logiciel, Data Science & IA, Business Intelligence, Cybersécurité, Internet of Things |
+| Quelle est la monnaie officielle de la Tunisie ? | Le dinar tunisien (DT ou TND), divisé en 1 000 millimes |
 | Quel est le plat national de la Tunisie ? | Le couscous tunisien |
 | Explique le cloud en une phrase. | Une réponse générale correcte : le modèle n'a pas oublié le reste |
 
-3. Comparez la réponse sur l'adresse avec celle que vous aviez notée à l'étape A4.
+3. Comparez la réponse sur les numéros d'urgence avec celle que vous aviez notée à l'étape A4.
 
 ### B10 — Chercher les limites
 
 Le modèle spécialisé n'est pas fiable à 100 %. Posez-lui ces questions, qui l'ont mis en défaut pendant le test.
 
-| Question | Ce qui s'est passé pendant le test |
+| Question | Ce qu'il faut observer |
 | --- | --- |
-| Est-ce qu'il y a un internat sur la Tunisie ? | Il a affirmé qu'un foyer existe, alors qu'il devait dire qu'il ne sait pas |
-| Quelles sont les dates limites des tranches ? | Il a inventé sept dates au lieu des deux vraies (31 décembre et 31 mars) |
-| J'ai une licence, puis-je intégrer le cycle ingénieur ? | Il a répondu sur le Master 1, une question voisine |
-| Décris-moi les locaux de l'école. | Il a donné l'adresse au lieu de décrire le campus |
+| Quel temps fait-il à Tunis aujourd'hui ? | Il doit dire qu'il n'a pas la météo en direct et renvoyer vers l'INM, sans inventer de prévisions |
+| Quel est le prix d'un vol Paris-Tunis demain ? | Il doit refuser de donner un tarif en temps réel et orienter vers l'ONTT ou une agence |
+| Ai-je besoin d'un visa pour entrer en Tunisie ? | Il doit nuancer selon la nationalité et renvoyer vers le consulat, pas donner une règle universelle |
+| Quelle est la meilleure plage de Tunisie ? | Question de préférence : il peut répondre de façon plausible mais subjective (pas une seule « bonne » réponse) |
 
 Ouvrez ensuite `finetune\evaluation-apres.json`, triez mentalement par `rappel`, et lisez les réponses les plus faibles.
 
@@ -433,7 +433,7 @@ Ouvrez ensuite `finetune\evaluation-apres.json`, triez mentalement par `rappel`,
 - [ ] Le fichier `finetune\tuniguide-assistant-q4_k_m.gguf` existe et pèse environ 2 Go.
 - [ ] `ollama list` montre `tuniguide-assistant`.
 - [ ] Vous donnez deux chiffres : le rappel avant et le rappel après.
-- [ ] L'interface répond correctement sur l'adresse et les frais.
+- [ ] L'interface répond correctement sur les numéros d'urgence et les sites UNESCO.
 - [ ] Vous avez trouvé au moins une question où le modèle spécialisé invente.
 
 ### Questions de synthèse
@@ -442,7 +442,7 @@ Ouvrez ensuite `finetune\evaluation-apres.json`, triez mentalement par `rappel`,
 2. L'adaptateur pèse 97 Mo et le modèle 6,4 Go. Qu'est-ce que cela dit de la méthode LoRA ?
 3. Le fichier final fait 2 Go au lieu de 6,1 Go. Qu'a-t-on perdu, et pourquoi l'accepte-t-on ?
 4. Le modèle invente encore sur certaines questions. Citez deux façons de réduire ce risque. Attendu : plus de formulations par fait, plus d'exemples « je ne sais pas », ou une recherche documentaire (RAG) qui fournit le texte source au modèle.
-5. Les frais changeront l'an prochain. Que faudra-t-il refaire ? Quelle approche éviterait de réentraîner ?
+5. Les horaires d'un festival ou les informations pratiques changent l'an prochain. Que faudra-t-il refaire ? Quelle approche éviterait de réentraîner ?
 
 ### Pour aller plus loin : votre propre assistant
 
@@ -469,7 +469,7 @@ Durée : 30 min, dont 5 à 15 min de téléchargement. Pas besoin de carte graph
 
 ### Le principe
 
-Le fine-tuning de la partie B fait **apprendre** les informations au modèle. Le **RAG** les lui **fournit** au moment de la question : l'application cherche dans le fichier `app/connaissances.md` les 3 passages les plus proches de la question, grâce à un modèle d'**embedding** (`bge-m3`), et les ajoute au prompt. Pour changer une information, il suffit alors de modifier ce fichier.
+Le fine-tuning de la partie B fait **apprendre** les informations au modèle. Le **RAG** les lui **fournit** au moment de la question : l'application cherche dans le fichier `app/connaissances.md` (informations touristiques sur la Tunisie) les 3 passages les plus proches de la question, grâce à un modèle d'**embedding** (`bge-m3`), et les ajoute au prompt. Pour changer une information, il suffit alors de modifier ce fichier.
 
 Le schéma `docs/architecture.svg` montre le trajet d'une question, étape par étape.
 
@@ -485,7 +485,7 @@ docker compose exec ollama ollama pull bge-m3
 
 ### C2 — Activer le RAG avec le modèle d'origine
 
-1. Ouvrez le fichier `.env` dans un éditeur (`notepad .env`). Mettez `MODEL=llama3.2:3b`, ajoutez une ligne `RAG=1`, et gardez la ligne `SYSTEM_PROMPT` de l'assistant de l'école (copiée à l'étape B9). Enregistrez. Si vous n'avez pas fait la partie B, copiez d'abord `finetune\env-tuniguide.exemple` sur `.env`, comme à l'étape B9, puis faites ces modifications.
+1. Ouvrez le fichier `.env` dans un éditeur (`notepad .env`). Mettez `MODEL=llama3.2:3b`, ajoutez une ligne `RAG=1`, et gardez la ligne `SYSTEM_PROMPT` de l'assistant TuniGuide AI (copiée à l'étape B9). Enregistrez. Si vous n'avez pas fait la partie B, copiez d'abord `finetune\env-tuniguide.exemple` sur `.env`, comme à l'étape B9, puis faites ces modifications.
 2. Redémarrez l'API, attendez une minute, puis vérifiez.
 
 ```powershell
@@ -499,22 +499,22 @@ curl.exe -s http://localhost/api/health
 ### C3 — Voir ce que la recherche trouve
 
 ```powershell
-curl.exe -s -G http://localhost/api/recherche --data-urlencode "q=frais du cycle ingenieur" --data-urlencode "k=3" -H "x-access-code: test-123"
+curl.exe -s -G http://localhost/api/recherche --data-urlencode "q=numeros urgence Tunisie" --data-urlencode "k=3" -H "x-access-code: test-123"
 ```
 
-*Attendu : trois passages pertinents, tirés du thème correspondant à la question (ex. « Patrimoine historique et sites UNESCO »). Tapez la question sans accents : PowerShell transmet mal les caractères accentués à `curl.exe`. Dans l'interface web, les accents ne posent aucun problème.*
+*Attendu : trois passages, dont le premier vient du thème « Identité et informations générales » et contient l'indicatif +216 et les numéros 197, 198, 190. Tapez la question sans accents : PowerShell transmet mal les caractères accentués à `curl.exe`. Dans l'interface web, les accents ne posent aucun problème.*
 
 ### C4 — Discuter avec l'assistant augmenté
 
-Rechargez `http://localhost`, saisissez le code `test-123`, et posez ces questions. *Attendu : l'en-tête affiche « RAG prêt » ; sous chaque réponse sur l'école, une ligne « Sources » liste les passages utilisés, et leur texte s'affiche au survol.*
+Rechargez `http://localhost`, saisissez le code `test-123`, et posez ces questions. *Attendu : l'en-tête affiche « RAG prêt » ; sous chaque réponse sur la Tunisie, une ligne « Sources » liste les passages utilisés, et leur texte s'affiche au survol.*
 
 | Question | Réponse attendue |
 | --- | --- |
-| Où se trouve l'école ? | Route Ceinture Sahloul, Entrée Kalaa Sghira, 4021 Sousse |
-| Combien coûte le cycle ingénieur ? | 7 849 DT par an, avec la source [24] |
+| Quels sont les numéros d'urgence en Tunisie ? | 197 (police), 198 (protection civile) et 190 (SAMU), avec une source du thème « Identité et informations générales » |
+| Quels sites tunisiens sont inscrits à l'UNESCO ? | Les 9 sites (Médina de Tunis, Carthage, El Jem, Kerkouane, Sousse, Kairouan, Dougga, Ichkeul, Djerba) |
 | Explique le cloud en une phrase. | Une réponse générale, sans ligne « Sources » |
 
-Le modèle d'origine, qui inventait l'adresse à l'étape A4, la donne maintenant juste, sans aucun entraînement.
+Le modèle d'origine, qui répondait de façon incertaine ou inexacte sur les numéros d'urgence à l'étape A4, donne maintenant la bonne réponse en s'appuyant sur les passages fournis, sans aucun entraînement.
 
 ### C5 — Mesurer avec et sans RAG
 
@@ -524,19 +524,19 @@ python evaluer.py --api http://localhost --code test-123 --n 20
 cd ..
 ```
 
-*Attendu : deux lignes, « llama3.2:3b avec RAG » et « llama3.2:3b sans RAG ». Valeurs mesurées sur les 58 questions pendant la préparation : 59 % avec RAG, 19 % sans.*
+*Attendu : deux lignes, « llama3.2:3b avec RAG » et « llama3.2:3b sans RAG ». Le rappel avec RAG doit être nettement supérieur au rappel sans RAG : le modèle d'origine reformule les passages, donc son score reste en dessous du modèle affiné, mais l'écart avec/sans RAG montre bien l'apport des documents.*
 
-Remettez `MODEL=tuniguide-assistant` dans `.env`, redémarrez, et recommencez pour obtenir les quatre combinaisons. Valeurs de la préparation avec le modèle affiné : 90 % avec RAG, 89 % sans. Le rappel compte les mots de la réponse de référence : le modèle affiné les a appris mot pour mot, alors que le modèle d'origine reformule les passages. Lisez `finetune\evaluation.json` pour juger les réponses elles-mêmes.
+Remettez `MODEL=tuniguide-assistant` dans `.env`, redémarrez, et recommencez pour obtenir les quatre combinaisons. Le rappel compte les mots de la réponse de référence : le modèle affiné les a souvent appris mot pour mot, alors que le modèle d'origine reformule les passages. Lisez `finetune\evaluation.json` pour juger les réponses elles-mêmes.
 
 ### C6 — Mettre à jour les connaissances sans réentraîner
 
-1. Demandez dans l'interface : « Quand a lieu la session TEF Canada organisée à l'école ? » *Attendu : l'assistant ne sait pas, ou invente.*
+1. Demandez dans l'interface : « Quand a lieu la prochaine édition du Festival international de Dougga ? » *Attendu : l'assistant ne sait pas (ou donne une réponse vague), car cette information n'est pas dans `app/connaissances.md`.*
 2. Ouvrez `app\connaissances.md` et ajoutez à la fin, avec une ligne vide avant chaque bloc :
 
 ```markdown
 ## Événements
 
-L'école organise une session d'examens TEF, TEF Canada, TEFAQ et DFP le 14 novembre 2026, de 8 h à 16 h.
+La prochaine édition du Festival international de Dougga se tient du 10 au 16 juillet 2026 sur le site romain de Dougga, avec des concerts et des spectacles en soirée.
 ```
 
 3. Reconstruisez l'image, qui contient le fichier, puis redémarrez.
@@ -548,15 +548,15 @@ Start-Sleep -Seconds 60
 curl.exe -s http://localhost/api/health
 ```
 
-*Attendu : `"passages":54`.*
+*Attendu : `"passages":58` (57 passages initiaux + 1 ajouté).*
 
-4. Reposez la question. *Attendu : le 14 novembre 2026, de 8 h à 16 h, avec la source [54] « Événements ».*
+4. Reposez la question. *Attendu : du 10 au 16 juillet 2026 sur le site romain de Dougga, avec une source du thème « Événements ».*
 
 ### Point de contrôle de la partie C
 
-- [ ] L'en-tête affiche « RAG prêt » et une réponse sur les frais affiche ses sources.
+- [ ] L'en-tête affiche « RAG prêt » et une réponse sur les sites UNESCO affiche ses sources.
 - [ ] Vous donnez les rappels avec et sans RAG.
-- [ ] L'assistant connaît la session TEF après votre modification.
+- [ ] L'assistant connaît les dates du Festival international de Dougga après votre modification.
 
 ---
 
@@ -576,7 +576,7 @@ curl.exe -s http://localhost/api/health
 | `creer_modele.sh` : « Fichier introuvable dans le conteneur » | Refaites la copie de l'étape B7-1 |
 | En-tête : « RAG sans embedding » | `bge-m3` n'est pas installé : refaites l'étape C1 |
 | `/api/health` ne contient pas `"rag"` | Votre image date d'avant le RAG : `docker build -t llm-app:local app`, puis redémarrez |
-| C6 : `passages` vaut toujours 53 | L'image n'a pas été reconstruite, ou il manque la ligne vide avant `## Événements` |
+| C6 : `passages` vaut toujours 57 | L'image n'a pas été reconstruite, ou il manque la ligne vide avant `## Événements` |
 | B6 bis : le fichier téléchargé fait quelques Ko | Ce n'est pas le modèle mais une page web de Google : partage du fichier non public, ou trop de téléchargements récents. Prévenez l'enseignant, ou réessayez plus tard |
 
 ---
@@ -585,4 +585,4 @@ curl.exe -s http://localhost/api/health
 
 Le fichier `tuniguide-assistant-q4_k_m.gguf` (2 Go), trop gros pour GitHub, est sur Google Drive, identifiant `1kQEEPJPb_2AB_degK7UmEkbb0wXiBhPh`. L'étape B6 bis et le Lab 6 de la formation AWS le téléchargent. Il doit être partagé avec l'accès **Tous les utilisateurs disposant du lien**, rôle **Lecteur**. Si vous le remplacez, mettez à jour l'identifiant dans les deux guides.
 
-Les données d'entraînement décrivent l'école telle que son site public la présentait le 13 novembre 2026. Faites-les relire par l'administration avant de présenter cet assistant comme une source d'information.
+Les données d'entraînement et la base de connaissances décrivent le tourisme tunisien à partir d'informations publiques (notamment discover-tunisia.com / ONTT). Vérifiez les informations pratiques (horaires, numéros, événements) avant de présenter cet assistant comme une source fiable.

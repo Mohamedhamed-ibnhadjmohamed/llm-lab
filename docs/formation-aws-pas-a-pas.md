@@ -13,7 +13,7 @@ En neuf labs, vous mettez en ligne un assistant de discussion sur AWS :
 3. une infrastructure décrite dans un fichier, que vous pouvez détruire et recréer en une commande ;
 4. un pipeline qui teste et déploie votre code à chaque `git push` ;
 5. un assistant spécialisé sur l'TuniGuide AI (tourisme tunisien), obtenu par fine-tuning ;
-6. une recherche documentaire (RAG), qui fournit au modèle les documents de l'école à chaque question.
+6. une recherche documentaire (RAG), qui fournit au modèle des informations touristiques sur la Tunisie à chaque question.
 
 | Lab | Titre | Durée | Vous repartez avec |
 | --- | --- | --- | --- |
@@ -666,7 +666,7 @@ FAILED tests/test_api.py::test_message_trop_long - AssertionError: assert 200 ==
 
 ### Le principe
 
-Un modèle généraliste ne connaît pas votre école : interrogé sur son adresse ou ses frais, il invente. Le **fine-tuning** lui fait apprendre ces informations à partir d'exemples question-réponse. La méthode utilisée, **LoRA**, n'entraîne que 0,75 % des paramètres du modèle.
+Un modèle généraliste ne connaît pas les détails précis de votre domaine : interrogé sur des informations touristiques factuelles (numéros d'urgence, sites UNESCO, spécialités locales), il peut répondre de façon vague ou inventer. Le **fine-tuning** lui fait apprendre ces informations à partir d'exemples question-réponse. La méthode utilisée, **LoRA**, n'entraîne que 0,75 % des paramètres du modèle.
 
 L'entraînement demande une carte graphique, que le Learner Lab n'offre pas. Il a donc été fait en dehors d'AWS, et vous partez du résultat : un fichier `tuniguide-assistant-q4_k_m.gguf` de 2 Go, mis à disposition par l'enseignant sur Google Drive. Pour l'entraîner vous-même sur votre poste, suivez la partie B du « Guide local » (`docs/guide-local-fine-tuning.md` dans votre dépôt).
 
@@ -684,7 +684,7 @@ Mesures faites pendant la préparation, sur 58 questions jamais vues à l'entra�
 ### Tâche 1 — Interroger le modèle actuel
 
 1. Ouvrez votre interface web (adresse **Public IPv4 DNS** de l'instance `llm-lab`, en `http://`) et saisissez votre code d'accès.
-2. Posez la question : « Quelle est l'adresse de l'TuniGuide AI (tourisme tunisien) ? » *Attendu : une adresse inventée. Pendant la préparation, le modèle a répondu « Rue de la République, 8018 Sousse », qui est fausse.*
+2. Posez la question : « Quels sont les numéros d'urgence en Tunisie ? » *Attendu : une réponse incertaine ou inexacte (numéros inventés, incomplets ou vagues).*
 3. Notez la réponse : vous la comparerez à la tâche 4.
 
 ### Tâche 2 — Télécharger le modèle affiné sur l'instance
@@ -749,7 +749,7 @@ Le script `creer_modele.sh` reprend le gabarit de prompt de `llama3.2:3b`. C'est
 
 ### Tâche 4 — Basculer l'application sur le modèle affiné
 
-1. Changez le modèle dans le fichier de configuration et ajoutez le prompt système de l'assistant de l'école, sans toucher au code d'accès ni à l'image.
+1. Changez le modèle dans le fichier de configuration et ajoutez le prompt système de l'assistant TuniGuide AI, sans toucher au code d'accès ni à l'image.
 
 ```bash
 sed -i 's|^MODEL=.*|MODEL=tuniguide-assistant|' .env
@@ -772,9 +772,10 @@ curl -s localhost/api/health
 
 | Question | Réponse attendue |
 | --- | --- |
-| Quelle est l'adresse de l'TuniGuide AI (tourisme tunisien) ? | Route Ceinture Sahloul, Entrée Kalaa Sghira, 4021 Sousse, Tunisie |
+| Quels sont les numéros d'urgence en Tunisie ? | 197 (police), 198 (protection civile / pompiers) et 190 (SAMU) |
 | Quels sont les sites tunisiens inscrits à l'UNESCO ? | 9 sites (Médina de Tunis, Carthage, El Jem, Kerkouane, Sousse, Kairouan, Dougga, Ichkeul et Djerba) |
-| Quels sont les parcours en génie informatique ? | Génie Logiciel, Data Science & IA, Business Intelligence, Cybersécurité, Internet of Things |
+| Quelle est la monnaie officielle de la Tunisie ? | Le dinar tunisien (DT ou TND), divisé en 1 000 millimes |
+| Quel est le plat national de la Tunisie ? | Le couscous tunisien |
 | Explique le cloud en une phrase. | Une réponse générale correcte : le modèle n'a pas oublié le reste |
 
 ### Tâche 5 — Mesurer le gain
@@ -802,11 +803,12 @@ Pendant l'évaluation, les deux modèles sont chargés en même temps : la mémo
 
 Le modèle affiné n'est pas fiable à 100 %. Posez-lui ces questions dans l'interface : elles l'ont mis en défaut pendant la préparation.
 
-| Question | Ce qui s'est passé pendant la préparation |
+| Question | Ce qu'il faut observer |
 | --- | --- |
-| Est-ce qu'il y a un internat sur la Tunisie ? | Il a affirmé qu'un foyer existe, alors qu'il devait dire qu'il ne sait pas |
-| Quelles sont les dates limites des tranches ? | Il a inventé des dates, sept lors d'un essai et quatre lors d'un autre, au lieu des deux vraies (31 décembre et 31 mars) |
-| J'ai une licence, puis-je intégrer le cycle ingénieur ? | Il a répondu sur le Master 1, une question voisine |
+| Quel temps fait-il à Tozeur en ce moment ? | Il doit dire qu'il n'a pas la météo en direct (pas d'invention de température) |
+| Quel est le prix d'une nuit d'hôtel à Hammamet ce week-end ? | Il doit refuser de donner un tarif en temps réel |
+| Ai-je besoin d'un visa pour la Tunisie ? | Il doit nuancer selon la nationalité et renvoyer vers le consulat / l'ONTT |
+| Quelle est la meilleure plage de Tunisie ? | Réponse subjective : il peut donner une opinion plausible, mais ce n'est pas un fait unique |
 
 ### Tâche 7 — Vérifier que le pipeline garde le modèle
 
@@ -818,7 +820,7 @@ Le pipeline ne remplace que l'image (`APP_IMAGE`) dans `.env` : le choix du mod�
 ### Point de contrôle
 
 - [ ] L'en-tête de l'interface affiche « tuniguide-assistant · modèle prêt ».
-- [ ] L'assistant donne la bonne adresse de l'école.
+- [ ] L'assistant donne les bons numéros d'urgence en Tunisie.
 - [ ] Vous donnez deux chiffres : le rappel du modèle de base et celui du modèle affiné.
 - [ ] Vous avez trouvé au moins une question où le modèle affiné invente.
 
@@ -827,7 +829,7 @@ Le pipeline ne remplace que l'image (`APP_IMAGE`) dans `.env` : le choix du mod�
 1. Pourquoi évaluer sur des formulations différentes de celles de l'entraînement ?
 2. Le modèle affiné pèse 2 Go, comme le modèle de base, et répond à la même vitesse. Pourquoi ?
 3. Où sont rangés le modèle et le choix du modèle : dans l'image ECR, sur le disque de l'instance, ou dans le dépôt GitHub ? Que se passe-t-il si la pile CloudFormation est recréée ?
-4. Les frais changeront l'an prochain. Que faudra-t-il refaire ? Citez une approche qui éviterait de réentraîner le modèle. Attendu : une recherche documentaire (RAG), qui fournit au modèle le texte à jour au moment de la question.
+4. Une information touristique change (horaires d'un festival, numéro utile, nouvelle inscription UNESCO). Que faudra-t-il refaire ? Citez une approche qui éviterait de réentraîner le modèle. Attendu : une recherche documentaire (RAG), qui fournit au modèle le texte à jour au moment de la question.
 
 ### Si ça bloque
 
@@ -846,11 +848,11 @@ Le pipeline ne remplace que l'image (`APP_IMAGE`) dans `.env` : le choix du mod�
 
 ## Lab 7 — Ajouter une recherche documentaire (RAG)
 
-**Durée** : 60 min · **Prérequis** : Lab 6, assistant `tuniguide-assistant` en service · **Objectif** : donner à l'assistant les documents de l'école au moment de chaque question, mesurer ce que cela change, puis mettre à jour ses connaissances sans réentraîner aucun modèle.
+**Durée** : 60 min · **Prérequis** : Lab 6, assistant `tuniguide-assistant` en service · **Objectif** : donner à l'assistant des informations touristiques sur la Tunisie au moment de chaque question, mesurer ce que cela change, puis mettre à jour ses connaissances sans réentraîner aucun modèle.
 
 ### Le principe
 
-Au Lab 6, le modèle a **appris** les informations de l'école : pour en changer une, il faut le réentraîner. Le **RAG** (*Retrieval-Augmented Generation*, génération augmentée par la recherche) procède autrement : les informations restent dans un fichier texte, et l'application les **fournit** au modèle au moment de la question.
+Au Lab 6, le modèle a **appris** des informations touristiques : pour en changer une, il faut le réentraîner. Le **RAG** (*Retrieval-Augmented Generation*, génération augmentée par la recherche) procède autrement : les informations restent dans un fichier texte, et l'application les **fournit** au modèle au moment de la question.
 
 1. Au démarrage, l'application découpe le fichier `app/connaissances.md` en passages, un par paragraphe, et calcule pour chacun un **embedding** : un vecteur de nombres qui représente son sens. C'est un second modèle, `bge-m3`, qui fait ce calcul.
 2. À chaque question, elle calcule l'embedding de la question et retient les 3 passages les plus proches, s'ils dépassent un **seuil de similarité** (0,45).
@@ -892,7 +894,7 @@ docker compose exec ollama ollama list
 
 ### Tâche 3 — Activer le RAG avec le modèle d'origine
 
-On commence avec `llama3.2:3b`, le modèle qui inventait l'adresse de l'école au Lab 6 : le RAG suffit-il, sans fine-tuning ?
+On commence avec `llama3.2:3b`, le modèle qui répondait de façon incertaine ou inexacte sur les numéros d'urgence au Lab 6 : le RAG suffit-il, sans fine-tuning ?
 
 1. Changez le modèle, activez la recherche, puis libérez la mémoire occupée par le modèle affiné du Lab 6.
 
@@ -933,7 +935,7 @@ voir() {
   curl -s -G localhost/api/recherche --data-urlencode "q=$1" --data-urlencode "k=3" \
     -H "x-access-code: $CODE" | python3 -m json.tool --no-ensure-ascii
 }
-voir "Combien coûte le cycle ingénieur ?"
+voir "Quels sont les numéros d'urgence en Tunisie ?"
 ```
 
 *Attendu : trois passages, du plus proche au moins proche, tirés du thème « Patrimoine historique et sites UNESCO » ou correspondant à la question.*
@@ -954,12 +956,12 @@ voir "Explique le cloud en une phrase."
 
 | Question | Réponse attendue | Sources attendues |
 | --- | --- | --- |
-| Où se trouve l'école ? | Route Ceinture Sahloul, Entrée Kalaa Sghira, 4021 Sousse | [2], [8], [1] |
-| Combien coûte le cycle ingénieur pour un étudiant tunisien ? | 7 849 DT par an, en trois tranches | [24], [23], [26] |
+| Quels sont les numéros d'urgence en Tunisie ? | 197 (police), 198 (protection civile) et 190 (SAMU) | source du thème « Identité et informations générales » |
+| Quelle est la monnaie officielle de la Tunisie ? | Le dinar tunisien (DT ou TND), divisé en 1 000 millimes | source du thème « Identité et informations générales » |
 | Quel est le plat national de la Tunisie ? | Le couscous tunisien | [38] |
 | Explique le cloud en une phrase. | Une réponse générale | Aucune ligne « Sources » |
 
-3. Comparez avec le Lab 6 : le modèle d'origine, qui inventait l'adresse, la donne maintenant juste, sans aucun entraînement.
+3. Comparez avec le Lab 6 : le modèle d'origine, qui donnait des numéros d'urgence incertains, répond maintenant juste, sans aucun entraînement.
 
 ### Tâche 6 — Mesurer, et comparer avec le fine-tuning
 
@@ -1001,15 +1003,15 @@ Attention à la lecture de ces chiffres : le rappel compte les mots de la répon
 
 ### Tâche 7 — Mettre à jour les connaissances sans réentraîner
 
-L'école annonce sur son site une session d'examens de langue. L'assistant ne la connaît pas encore.
+Vous voulez ajouter un événement touristique qui n'est pas encore dans la base.
 
-1. Dans l'interface, demandez : « Quand a lieu la session TEF Canada organisée à l'école ? » *Attendu : l'assistant ne sait pas, ou invente une date.*
+1. Dans l'interface, demandez : « Quand a lieu la prochaine édition du Festival international de Dougga ? » *Attendu : l'assistant ne sait pas, ou répond vaguement.*
 2. Sur GitHub, ouvrez `app/connaissances.md`, cliquez le crayon **Edit**, et ajoutez à la fin du fichier, en laissant une ligne vide avant chaque bloc :
 
 ```markdown
 ## Événements
 
-L'école organise une session d'examens TEF, TEF Canada, TEFAQ et DFP le 14 novembre 2026, de 8 h à 16 h.
+La prochaine édition du Festival international de Dougga se tient du 10 au 16 juillet 2026 sur le site romain de Dougga, avec des concerts et des spectacles en soirée.
 ```
 
 3. Cliquez **Commit changes**, puis suivez l'onglet **Actions** jusqu'au vert (environ une minute pendant le test).
@@ -1019,23 +1021,23 @@ L'école organise une session d'examens TEF, TEF Canada, TEFAQ et DFP le 14 nove
 curl -s localhost/api/health; echo
 ```
 
-5. Reposez la question dans l'interface. *Attendu : une réponse comme « La session TEF Canada se tiendra le 14 novembre 2026, de 8 h à 16 h. », avec la source [54] « Événements » (similarité 0,72 pendant le test).*
+5. Reposez la question dans l'interface. *Attendu : l'assistant répond du 10 au 16 juillet 2026, sur le site romain de Dougga, avec une source du thème « Événements ».*
 
 Aucun modèle n'a été réentraîné : il a suffi de modifier un fichier texte et de laisser le pipeline redéployer.
 
 ### Point de contrôle
 
 - [ ] L'en-tête de l'interface affiche « RAG prêt ».
-- [ ] Une réponse sur les frais affiche ses sources, avec le passage [24].
+- [ ] Une réponse sur les numéros d'urgence ou les sites UNESCO affiche ses sources.
 - [ ] Vous donnez les rappels avec et sans RAG.
 - [ ] L'assistant connaît la session TEF après votre modification de `connaissances.md`.
 
 ### Questions de synthèse
 
-1. Comparez le fine-tuning du Lab 6 et le RAG : que faut-il refaire quand les frais changent ? Lequel des deux permet de citer ses sources ?
+1. Comparez le fine-tuning du Lab 6 et le RAG : que faut-il refaire quand une information touristique change (festival, numéro, horaire) ? Lequel des deux permet de citer ses sources ?
 2. À quoi sert le seuil de 0,45 ? Que se passerait-il avec un seuil de 0 ? Avec un seuil de 0,9 ?
-3. L'application ne cherche qu'à partir de la dernière question. Que se passe-t-il si l'on demande « Combien coûte le cycle ingénieur ? », puis « Et pour un étudiant étranger ? » ? Comment l'améliorer ?
-4. Demandez « Est-ce qu'il y a un internat sur la Tunisie ? ». Aucun passage n'en parle, et pourtant le modèle peut inventer. Pourquoi la consigne ne suffit-elle pas ?
+3. L'application ne cherche qu'à partir de la dernière question. Que se passe-t-il si l'on demande « Quels sites sont inscrits à l'UNESCO ? », puis « Et le dernier inscrit ? » ? Comment l'améliorer ?
+4. Demandez « Quel est le meilleur restaurant de Tunis ? ». Aucun passage n'en parle, et pourtant le modèle peut inventer. Pourquoi la consigne ne suffit-elle pas ?
 
 ### Si ça bloque
 

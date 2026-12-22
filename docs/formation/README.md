@@ -31,7 +31,7 @@ En neuf labs, vous mettez en ligne un assistant de discussion sur AWS :
 3. une infrastructure décrite dans un fichier, que vous pouvez détruire et recréer en une commande ;
 4. un pipeline qui teste et déploie votre code à chaque `git push` ;
 5. un assistant spécialisé sur l'TuniGuide AI (tourisme tunisien), obtenu par fine-tuning ;
-6. une recherche documentaire (RAG), qui fournit au modèle les documents de l'école à chaque question.
+6. une recherche documentaire (RAG), qui fournit au modèle des informations touristiques sur la Tunisie à chaque question.
 
 | Lab | Titre | Durée | Vous repartez avec |
 | --- | --- | --- | --- |

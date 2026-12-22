@@ -3,11 +3,11 @@
 [Sommaire](README.md) · [← Lab 6](lab-6.md) · [Lab 8 →](lab-8.md)
 
 
-**Durée** : 60 min · **Prérequis** : Lab 6, assistant `tuniguide-assistant` en service · **Objectif** : donner à l'assistant les documents de l'école au moment de chaque question, mesurer ce que cela change, puis mettre à jour ses connaissances sans réentraîner aucun modèle.
+**Durée** : 60 min · **Prérequis** : Lab 6, assistant `tuniguide-assistant` en service · **Objectif** : donner à l'assistant des informations touristiques sur la Tunisie au moment de chaque question, mesurer ce que cela change, puis mettre à jour ses connaissances sans réentraîner aucun modèle.
 
 ## Le principe
 
-Au Lab 6, le modèle a **appris** les informations de l'école : pour en changer une, il faut le réentraîner. Le **RAG** (*Retrieval-Augmented Generation*, génération augmentée par la recherche) procède autrement : les informations restent dans un fichier texte, et l'application les **fournit** au modèle au moment de la question.
+Au Lab 6, le modèle a **appris** des informations touristiques : pour en changer une, il faut le réentraîner. Le **RAG** (*Retrieval-Augmented Generation*, génération augmentée par la recherche) procède autrement : les informations restent dans un fichier texte, et l'application les **fournit** au modèle au moment de la question.
 
 1. Au démarrage, l'application découpe le fichier `app/connaissances.md` en passages, un par paragraphe, et calcule pour chacun un **embedding** : un vecteur de nombres qui représente son sens. C'est un second modèle, `bge-m3`, qui fait ce calcul.
 2. À chaque question, elle calcule l'embedding de la question et retient les 3 passages les plus proches, s'ils dépassent un **seuil de similarité** (0,45).
@@ -49,7 +49,7 @@ docker compose exec ollama ollama list
 
 ## Tâche 3 — Activer le RAG avec le modèle d'origine
 
-On commence avec `llama3.2:3b`, le modèle qui inventait l'adresse de l'école au Lab 6 : le RAG suffit-il, sans fine-tuning ?
+On commence avec `llama3.2:3b`, le modèle qui répondait de façon incertaine ou inexacte sur les numéros d'urgence au Lab 6 : le RAG suffit-il, sans fine-tuning ?
 
 1. Changez le modèle, activez la recherche, puis libérez la mémoire occupée par le modèle affiné du Lab 6.
 
@@ -90,7 +90,7 @@ voir() {
   curl -s -G localhost/api/recherche --data-urlencode "q=$1" --data-urlencode "k=3" \
     -H "x-access-code: $CODE" | python3 -m json.tool --no-ensure-ascii
 }
-voir "Combien coûte le cycle ingénieur ?"
+voir "Quels sont les numéros d'urgence en Tunisie ?"
 ```
 
 *Attendu : trois passages, du plus proche au moins proche, tirés du thème « Patrimoine historique et sites UNESCO » ou correspondant à la question.*
@@ -111,12 +111,12 @@ voir "Explique le cloud en une phrase."
 
 | Question | Réponse attendue | Sources attendues |
 | --- | --- | --- |
-| Où se trouve l'école ? | Route Ceinture Sahloul, Entrée Kalaa Sghira, 4021 Sousse | [2], [8], [1] |
-| Combien coûte le cycle ingénieur pour un étudiant tunisien ? | 7 849 DT par an, en trois tranches | [24], [23], [26] |
+| Quels sont les numéros d'urgence en Tunisie ? | 197 (police), 198 (protection civile) et 190 (SAMU) | [2], [8], [1] |
+| Quelle est la monnaie officielle de la Tunisie ? | Le dinar tunisien (DT ou TND), divisé en 1 000 millimes | source du thème « Identité et informations générales » |
 | Quel est le plat national de la Tunisie ? | Le couscous tunisien | [38] |
 | Explique le cloud en une phrase. | Une réponse générale | Aucune ligne « Sources » |
 
-3. Comparez avec le Lab 6 : le modèle d'origine, qui inventait l'adresse, la donne maintenant juste, sans aucun entraînement.
+3. Comparez avec le Lab 6 : le modèle d'origine, qui donnait des numéros d'urgence incertains, répond maintenant juste, sans aucun entraînement.
 
 ## Tâche 6 — Mesurer, et comparer avec le fine-tuning
 
@@ -158,15 +158,15 @@ Attention à la lecture de ces chiffres : le rappel compte les mots de la répon
 
 ## Tâche 7 — Mettre à jour les connaissances sans réentraîner
 
-L'école annonce sur son site une session d'examens de langue. L'assistant ne la connaît pas encore.
+Vous voulez ajouter un événement touristique qui n'est pas encore dans la base.
 
-1. Dans l'interface, demandez : « Quand a lieu la session TEF Canada organisée à l'école ? » *Attendu : l'assistant ne sait pas, ou invente une date.*
+1. Dans l'interface, demandez : « Quand a lieu la prochaine édition du Festival international de Dougga ? » *Attendu : l'assistant ne sait pas, ou invente une date.*
 2. Sur GitHub, ouvrez `app/connaissances.md`, cliquez le crayon **Edit**, et ajoutez à la fin du fichier, en laissant une ligne vide avant chaque bloc :
 
 ```markdown
 ## Événements
 
-L'école organise une session d'examens TEF, TEF Canada, TEFAQ et DFP le 14 novembre 2026, de 8 h à 16 h.
+La prochaine édition du Festival international de Dougga se tient du 10 au 16 juillet 2026 sur le site romain de Dougga, avec des concerts et des spectacles en soirée.
 ```
 
 3. Cliquez **Commit changes**, puis suivez l'onglet **Actions** jusqu'au vert (environ une minute pendant le test).
@@ -176,23 +176,23 @@ L'école organise une session d'examens TEF, TEF Canada, TEFAQ et DFP le 14 nove
 curl -s localhost/api/health; echo
 ```
 
-5. Reposez la question dans l'interface. *Attendu : une réponse comme « La session TEF Canada se tiendra le 14 novembre 2026, de 8 h à 16 h. », avec la source [54] « Événements » (similarité 0,72 pendant le test).*
+5. Reposez la question dans l'interface. *Attendu : l'assistant répond du 10 au 16 juillet 2026, sur le site romain de Dougga, avec une source du thème « Événements ».*
 
 Aucun modèle n'a été réentraîné : il a suffi de modifier un fichier texte et de laisser le pipeline redéployer.
 
 ## Point de contrôle
 
 - [ ] L'en-tête de l'interface affiche « RAG prêt ».
-- [ ] Une réponse sur les frais affiche ses sources, avec le passage [24].
+- [ ] Une réponse sur les numéros d'urgence ou les sites UNESCO affiche ses sources.
 - [ ] Vous donnez les rappels avec et sans RAG.
 - [ ] L'assistant connaît la session TEF après votre modification de `connaissances.md`.
 
 ## Questions de synthèse
 
-1. Comparez le fine-tuning du Lab 6 et le RAG : que faut-il refaire quand les frais changent ? Lequel des deux permet de citer ses sources ?
+1. Comparez le fine-tuning du Lab 6 et le RAG : que faut-il refaire quand une information touristique change (festival, numéro, horaire) ? Lequel des deux permet de citer ses sources ?
 2. À quoi sert le seuil de 0,45 ? Que se passerait-il avec un seuil de 0 ? Avec un seuil de 0,9 ?
-3. L'application ne cherche qu'à partir de la dernière question. Que se passe-t-il si l'on demande « Combien coûte le cycle ingénieur ? », puis « Et pour un étudiant étranger ? » ? Comment l'améliorer ?
-4. Demandez « Est-ce qu'il y a un internat sur la Tunisie ? ». Aucun passage n'en parle, et pourtant le modèle peut inventer. Pourquoi la consigne ne suffit-elle pas ?
+3. L'application ne cherche qu'à partir de la dernière question. Que se passe-t-il si l'on demande « Quels sites sont inscrits à l'UNESCO ? », puis « Et le dernier inscrit ? » ? Comment l'améliorer ?
+4. Demandez « Quel est le meilleur restaurant de Tunis ? ». Aucun passage n'en parle, et pourtant le modèle peut inventer. Pourquoi la consigne ne suffit-elle pas ?
 
 ## Si ça bloque
 

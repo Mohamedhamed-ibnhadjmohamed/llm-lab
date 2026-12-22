@@ -30,7 +30,7 @@
 
   <rect x="50" y="145" width="340" height="300" rx="10" class="boite"/>
   <text x="66" y="170" class="titre">Poste avec carte NVIDIA (guide local)</text>
-  <text x="66" y="188" class="petit">Fine-tuning LoRA de Llama 3.2 3B sur l'école</text>
+  <text x="66" y="188" class="petit">Fine-tuning LoRA de Llama 3.2 3B sur la Tunisie</text>
   <g>
     <rect x="66" y="200" width="308" height="36" rx="8" class="etape"/>
     <text x="78" y="223" class="txt"><tspan class="code">donnees.py</tspan> · 232 exemples, 58 tests</text>
@@ -194,7 +194,7 @@
     <text x="64" y="905" class="txt">la question à</text>
     <text x="64" y="924" class="code">POST /api/chat</text>
     <text x="64" y="952" class="petit">« Combien coûte le</text>
-    <text x="64" y="969" class="petit">cycle ingénieur ? »</text>
+    <text x="64" y="969" class="petit">sites UNESCO ? »</text>
 
     <rect x="238" y="828" width="166" height="160" rx="10" class="boite" stroke="#86efac"/>
     <circle cx="262" cy="852" r="13" fill="#16a34a"/><text x="262" y="857" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">2</text>

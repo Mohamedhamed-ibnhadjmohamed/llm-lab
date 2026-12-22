@@ -3,11 +3,11 @@
 [Sommaire](README.md) · [← Lab 5](lab-5.md) · [Lab 7 →](lab-7.md)
 
 
-**Durée** : 45 à 60 min · **Prérequis** : Lab 5, pile `llm-lab` en service · **Objectif** : remplacer le modèle généraliste par un modèle affiné sur les informations de l'TuniGuide AI (tourisme tunisien), le déployer sur votre instance et mesurer le gain.
+**Durée** : 45 à 60 min · **Prérequis** : Lab 5, pile `llm-lab` en service · **Objectif** : remplacer le modèle généraliste par un modèle affiné sur les informations touristiques de la Tunisie, le déployer sur votre instance et mesurer le gain.
 
 ## Le principe
 
-Un modèle généraliste ne connaît pas votre école : interrogé sur son adresse ou ses frais, il invente. Le **fine-tuning** lui fait apprendre ces informations à partir d'exemples question-réponse. La méthode utilisée, **LoRA**, n'entraîne que 0,75 % des paramètres du modèle.
+Un modèle généraliste ne connaît pas les détails précis de votre domaine : interrogé sur des informations touristiques factuelles (numéros d'urgence, sites UNESCO, spécialités locales), il peut répondre de façon vague ou inventer. Le **fine-tuning** lui fait apprendre ces informations à partir d'exemples question-réponse. La méthode utilisée, **LoRA**, n'entraîne que 0,75 % des paramètres du modèle.
 
 L'entraînement demande une carte graphique, que le Learner Lab n'offre pas. Il a donc été fait en dehors d'AWS, et vous partez du résultat : un fichier `tuniguide-assistant-q4_k_m.gguf` de 2 Go, mis à disposition par l'enseignant sur Google Drive. Pour l'entraîner vous-même sur votre poste, suivez la partie B du « Guide local » (`docs/guide-local-fine-tuning.md` dans votre dépôt).
 
@@ -25,7 +25,7 @@ Mesures faites pendant la préparation, sur 58 questions jamais vues à l'entra�
 ## Tâche 1 — Interroger le modèle actuel
 
 1. Ouvrez votre interface web (adresse **Public IPv4 DNS** de l'instance `llm-lab`, en `http://`) et saisissez votre code d'accès.
-2. Posez la question : « Quelle est l'adresse de l'TuniGuide AI (tourisme tunisien) ? » *Attendu : une adresse inventée. Pendant la préparation, le modèle a répondu « Rue de la République, 8018 Sousse », qui est fausse.*
+2. Posez la question : « Quels sont les numéros d'urgence en Tunisie ? » *Attendu : une réponse incertaine ou inexacte (numéros inventés, incomplets ou vagues).*
 3. Notez la réponse : vous la comparerez à la tâche 4.
 
 ## Tâche 2 — Télécharger le modèle affiné sur l'instance
@@ -90,7 +90,7 @@ Le script `creer_modele.sh` reprend le gabarit de prompt de `llama3.2:3b`. C'est
 
 ## Tâche 4 — Basculer l'application sur le modèle affiné
 
-1. Changez le modèle dans le fichier de configuration et ajoutez le prompt système de l'assistant de l'école, sans toucher au code d'accès ni à l'image.
+1. Changez le modèle dans le fichier de configuration et ajoutez le prompt système de l'assistant TuniGuide AI, sans toucher au code d'accès ni à l'image.
 
 ```bash
 sed -i 's|^MODEL=.*|MODEL=tuniguide-assistant|' .env
@@ -98,7 +98,7 @@ grep -q '^SYSTEM_PROMPT=' .env || grep '^SYSTEM_PROMPT=' finetune/env-tuniguide.
 cat .env
 ```
 
-*Attendu : quatre lignes : `MODEL=tuniguide-assistant`, votre `ACCESS_CODE`, l'`APP_IMAGE` déployée par le pipeline, et `SYSTEM_PROMPT="Tu es l'assistant de TuniGuide AI ..."`.*
+*Attendu : quatre lignes : `MODEL=tuniguide-assistant`, votre `ACCESS_CODE`, l'`APP_IMAGE` déployée par le pipeline, et `SYSTEM_PROMPT="Tu es TuniGuide AI, un assistant virtuel spécialisé dans le tourisme tunisien..."`.*
 
 2. Redémarrez l'API avec cette configuration et vérifiez-la.
 
@@ -113,9 +113,10 @@ curl -s localhost/api/health
 
 | Question | Réponse attendue |
 | --- | --- |
-| Quelle est l'adresse de l'TuniGuide AI (tourisme tunisien) ? | Route Ceinture Sahloul, Entrée Kalaa Sghira, 4021 Sousse, Tunisie |
+| Quels sont les numéros d'urgence en Tunisie ? | 197 (police), 198 (protection civile / pompiers) et 190 (SAMU) |
 | Quels sont les sites tunisiens inscrits à l'UNESCO ? | 9 sites (Médina de Tunis, Carthage, El Jem, Kerkouane, Sousse, Kairouan, Dougga, Ichkeul et Djerba) |
-| Quels sont les parcours en génie informatique ? | Génie Logiciel, Data Science & IA, Business Intelligence, Cybersécurité, Internet of Things |
+| Quelle est la monnaie officielle de la Tunisie ? | Le dinar tunisien (DT ou TND), divisé en 1 000 millimes |
+| Quel est le plat national de la Tunisie ? | Le couscous tunisien |
 | Explique le cloud en une phrase. | Une réponse générale correcte : le modèle n'a pas oublié le reste |
 
 ## Tâche 5 — Mesurer le gain
@@ -141,17 +142,18 @@ Pendant l'évaluation, les deux modèles sont chargés en même temps : la mémo
 
 ## Tâche 6 — Chercher les limites
 
-Le modèle affiné n'est pas fiable à 100 %. Posez-lui ces questions dans l'interface : elles l'ont mis en défaut pendant la préparation.
+Le modèle affiné n'est pas fiable à 100 %. Posez-lui ces questions dans l'interface et observez ses limites.
 
-| Question | Ce qui s'est passé pendant la préparation |
+| Question | Ce qu'il faut observer |
 | --- | --- |
-| Est-ce qu'il y a un internat sur la Tunisie ? | Il a affirmé qu'un foyer existe, alors qu'il devait dire qu'il ne sait pas |
-| Quelles sont les dates limites des tranches ? | Il a inventé des dates, sept lors d'un essai et quatre lors d'un autre, au lieu des deux vraies (31 décembre et 31 mars) |
-| J'ai une licence, puis-je intégrer le cycle ingénieur ? | Il a répondu sur le Master 1, une question voisine |
+| Quel temps fait-il à Tozeur en ce moment ? | Il doit dire qu'il n'a pas la météo en direct (pas d'invention de température) |
+| Quel est le prix d'une nuit d'hôtel à Hammamet ce week-end ? | Il doit refuser de donner un tarif en temps réel |
+| Ai-je besoin d'un visa pour la Tunisie ? | Il doit nuancer selon la nationalité et renvoyer vers le consulat / l'ONTT |
+| Quelle est la meilleure plage de Tunisie ? | Réponse subjective : il peut donner une opinion plausible, mais ce n'est pas un fait unique |
 
 ## Tâche 7 — Vérifier que le pipeline garde le modèle
 
-1. Sur GitHub, modifiez `app/static/index.html` : remplacez votre titre par `<h1>Assistant TuniGuide AI</h1>`, puis **Commit changes**.
+1. Sur GitHub, modifiez `app/static/index.html` : remplacez le texte du badge ou du sous-titre par `Assistant touristique TuniGuide AI`, puis **Commit changes**.
 2. Suivez l'onglet **Actions** jusqu'au vert, puis rechargez l'interface. *Attendu : le nouveau titre, un nouveau numéro de version, et toujours « tuniguide-assistant » dans l'en-tête.*
 
 Le pipeline ne remplace que l'image (`APP_IMAGE`) dans `.env` : le choix du modèle et le prompt système restent ceux de l'instance.
@@ -159,7 +161,7 @@ Le pipeline ne remplace que l'image (`APP_IMAGE`) dans `.env` : le choix du mod�
 ## Point de contrôle
 
 - [ ] L'en-tête de l'interface affiche « tuniguide-assistant · modèle prêt ».
-- [ ] L'assistant donne la bonne adresse de l'école.
+- [ ] L'assistant donne les bons numéros d'urgence en Tunisie.
 - [ ] Vous donnez deux chiffres : le rappel du modèle de base et celui du modèle affiné.
 - [ ] Vous avez trouvé au moins une question où le modèle affiné invente.
 
@@ -168,7 +170,7 @@ Le pipeline ne remplace que l'image (`APP_IMAGE`) dans `.env` : le choix du mod�
 1. Pourquoi évaluer sur des formulations différentes de celles de l'entraînement ?
 2. Le modèle affiné pèse 2 Go, comme le modèle de base, et répond à la même vitesse. Pourquoi ?
 3. Où sont rangés le modèle et le choix du modèle : dans l'image ECR, sur le disque de l'instance, ou dans le dépôt GitHub ? Que se passe-t-il si la pile CloudFormation est recréée ?
-4. Les frais changeront l'an prochain. Que faudra-t-il refaire ? Citez une approche qui éviterait de réentraîner le modèle. Attendu : une recherche documentaire (RAG), qui fournit au modèle le texte à jour au moment de la question.
+4. Une information touristique change (horaires d'un festival, numéro utile, nouvelle inscription UNESCO). Que faudra-t-il refaire ? Citez une approche qui éviterait de réentraîner le modèle. Attendu : une recherche documentaire (RAG), qui fournit au modèle le texte à jour au moment de la question.
 
 ## Si ça bloque
 
